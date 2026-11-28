@@ -7,9 +7,25 @@ Encadra frame maker for Muse (Meta's personal AI agent): give this repository to
 
 ## 使い方
 
-このリポジトリのURLを、あなたのMuseに渡してください。常に最新の指示書が読まれます（版の管理は指示書の §0 で行われます）。
+下の依頼文をコピーして、あなたのMuseに貼ってください。自分の言語の方を使ってください（Copy the request below and paste it to your Muse. Use the version in your language）。
 
+日本語:
+
+```
+この仕様で私のEncadraフレームメーカーを作ってください：
 https://github.com/RazWeb3/encadra-frame-maker
+生成物の言語は、この依頼文の言語ではなく、私が普段使う言語にしてください。
+```
+
+English:
+
+```
+Please build my Encadra Frame Maker from this spec:
+https://github.com/RazWeb3/encadra-frame-maker
+Use the language I usually use for the output, not the language of this request.
+```
+
+URLだけを渡すより、依頼文ごと渡す方が、Museが止まらずに進められます。常に最新の指示書が読まれます（版の管理は指示書の §0 で行われます）。
 
 指示書は日本語で書かれていますが、そのまま渡せば、あなたの言語で会話し、あなたの言語のSpaceが作られます（The instruction sheet is in Japanese, but your Muse will work in your language）。
 
@@ -19,7 +35,7 @@ https://github.com/RazWeb3/encadra-frame-maker
 
 - `README.md`（このファイル）: 後半が、Museに読ませる指示書（v0.22）です
 - `tests/`: 同梱テスト。`tests/unit/` は frame-engine の単体テスト（どこでも実行可）、`tests/acceptance.md` は Space 実機でしか測れない受け入れテストの手順（生成比率テストを含む）。新規作成・更新のときに実行すること（指示書 §6）
-- `reference/`: 参照実装一式。デザインの正本である参照Spaceの画面構成・配色・文言・既定値を、単体で動く形に写したものです。ブラウザで `reference/index.html` を開けばそのまま動きます。公開ページでも開けます: https://razweb3.github.io/encadra-frame-maker/reference/index.html
+- `reference/`: 参照実装一式。デザインの正本である参照Spaceの画面構成・配色・文言・既定値を、単体で動く形に写したものです。ブラウザで `reference/index.html` を開けばそのまま動きます。公開ページでも開けます: https://razweb3.github.io/encadra-frame-maker/reference/index.html 。公開ページの先頭にある「Museへの依頼文をコピー」ボタンは、配布ページ専用の案内で、アプリ本体の機能ではありません（Spaceへの移植対象には含めないこと）
 - `design/design-tokens.json`: UIのデザイン数値（参照Spaceの実装から抽出した実値）
 - `LICENSE`: MIT
 

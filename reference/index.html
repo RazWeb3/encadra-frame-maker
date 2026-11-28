@@ -10,6 +10,8 @@
   単体で動く形に写したものです。ブラウザでこのファイルをそのまま開けば動作します。
   保存はプラットフォーム層（app.js の Platform）経由です。Space へ移植するときは
   Platform の中身だけを Space のストレージに置き換えてください。
+  ページ先頭の「Museへの依頼文をコピー」バーは配布ページ専用の案内であり、
+  アプリ本体の機能ではありません。Space へ移植するときは含めないでください。
   MIT License — see ../LICENSE
 -->
 <style>
@@ -132,10 +134,21 @@
   .modalBtns { display: flex; gap: 8px; margin-top: 16px; }
   .modalBtns button { flex: 1; min-height: 44px; font-size: 15px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #26221e; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 80; box-shadow: 0 4px 16px rgba(0,0,0,.3); max-width: calc(100vw - 32px); }
+  .reqbar { margin-top: 16px; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 16px; }
+  .reqbar p { font-size: 14px; line-height: 1.6; margin: 0; }
+  .reqbar .en { font-size: 12px; color: var(--dim); }
+  .reqbarBtn { margin-top: 10px; border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px; }
+  .reqbarDone { font-size: 12px; font-weight: 600; color: #059669; margin-top: 8px; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <!-- 配布ページ専用の案内（アプリ本体の機能ではない。Spaceへの移植対象に含めないこと） -->
+  <div class="reqbar">
+    <p>この道具は、あなたの Muse に作ってもらうものです。下のボタンで依頼文をコピーして、あなたの Muse に貼ってください。<br><span class="en">This tool is built by your Muse. Copy the request and paste it to your Muse.</span></p>
+    <button class="reqbarBtn" id="btn-copy-request" type="button">Muse への依頼文をコピー / Copy the request for Muse</button>
+    <p class="reqbarDone" id="reqbarDone" style="display:none">コピーしました。そのままあなたの Muse に貼ってください / Copied — paste it to your Muse.</p>
+  </div>
   <div class="toprow">
     <p class="intro" id="introText"></p>
     <button class="langBtn" id="langToggle" aria-label="Language / 言語">EN</button>
@@ -216,5 +229,45 @@
 
 <script src="frame-engine.js"></script>
 <script src="app.js"></script>
+<script>
+"use strict";
+/* 配布ページ専用: 「Museへの依頼文」コピー（アプリ本体の機能ではない。Spaceへの移植対象に含めないこと） */
+const FM_REPO_URL="https://github.com/RazWeb3/encadra-frame-maker";
+const FM_REQUEST_TEXTS={
+"ja":{req:"この仕様で私のEncadraフレームメーカーを作ってください：",note:"生成物の言語は、この依頼文の言語ではなく、私が普段使う言語にしてください。"},
+"en":{req:"Please build my Encadra Frame Maker from this spec:",note:"Output language: use the language I usually use, not the language of this instruction."},
+"ko":{req:"이 명세로 제 Encadra Frame Maker를 만들어 주세요:",note:"생성 언어는 이 지시문의 언어가 아니라, 제가 평소 사용하는 언어를 사용해 주세요."},
+"zh-Hans":{req:"请根据这份说明创建我的 Encadra Frame Maker：",note:"生成语言请使用我平时使用的语言，而不是这条指令的语言。"},
+"zh-Hant":{req:"請根據這份說明建立我的 Encadra Frame Maker：",note:"生成語言請使用我平時使用的語言，而不是這條指令的語言。"},
+"es":{req:"Crea mi Encadra Frame Maker a partir de esta especificación:",note:"Idioma de salida: usa el idioma que uso habitualmente, no el idioma de esta instrucción."},
+"fr":{req:"Crée mon Encadra Frame Maker à partir de cette spécification :",note:"Langue de sortie : utilise la langue que j'utilise habituellement, pas celle de cette instruction."},
+"de":{req:"Bitte erstelle meinen Encadra Frame Maker nach dieser Spezifikation:",note:"Ausgabesprache: Verwende die Sprache, die ich üblicherweise verwende, nicht die Sprache dieser Anweisung."},
+"pt":{req:"Crie meu Encadra Frame Maker a partir desta especificação:",note:"Idioma de saída: use o idioma que costumo usar, não o idioma desta instrução."},
+"it":{req:"Crea il mio Encadra Frame Maker da questa specifica:",note:"Lingua di output: usa la lingua che uso di solito, non la lingua di questa istruzione."},
+"ru":{req:"Создай мой Encadra Frame Maker по этой спецификации:",note:"Язык результата: используй язык, которым я обычно пользуюсь, а не язык этой инструкции."},
+"id":{req:"Buat Encadra Frame Maker saya dari spesifikasi ini:",note:"Bahasa output: gunakan bahasa yang biasa saya gunakan, bukan bahasa instruksi ini."},
+"vi":{req:"Hãy tạo Encadra Frame Maker của tôi từ đặc tả này:",note:"Ngôn ngữ đầu ra: hãy dùng ngôn ngữ tôi thường sử dụng, không phải ngôn ngữ của chỉ dẫn này."},
+"th":{req:"โปรดสร้าง Encadra Frame Maker ของฉันจากข้อกำหนดนี้:",note:"ภาษาของผลลัพธ์: โปรดใช้ภาษาที่ฉันใช้เป็นประจำ ไม่ใช่ภาษาของคำสั่งนี้"},
+"my":{req:"ဒီသတ်မှတ်ချက်အတိုင်း ကျွန်ုပ်၏ Encadra Frame Maker ကို ဖန်တီးပေးပါ:",note:"ရလဒ်ဘာသာစကား: ဒီညွှန်ကြားချက်ရဲ့ ဘာသာစကားမဟုတ်ဘဲ ကျွန်ုပ် ပုံမှန်သုံးတဲ့ ဘာသာစကားကို သုံးပါ။"},
+"hi":{req:"कृपया इस विनिर्देश से मेरा Encadra Frame Maker बनाएं:",note:"आउटपुट भाषा: इस निर्देश की भाषा नहीं, बल्कि वह भाषा उपयोग करें जो मैं आमतौर पर उपयोग करता/करती हूं।"},
+"ar":{req:"أنشئ Encadra Frame Maker الخاص بي من هذه المواصفات:",note:"لغة الإخراج: استخدم اللغة التي أستخدمها عادةً، وليس لغة هذا التعليم."}
+};
+function fmRequestText(){
+  const raw=(navigator.language||"en").toLowerCase();
+  let key="en";
+  if(raw.startsWith("ja"))key="ja";
+  else if(raw.startsWith("ko"))key="ko";
+  else if(raw.startsWith("zh"))key=(raw.includes("tw")||raw.includes("hk")||raw.includes("hant"))?"zh-Hant":"zh-Hans";
+  else{const p=raw.split("-")[0];if(FM_REQUEST_TEXTS[p])key=p;}
+  const t=FM_REQUEST_TEXTS[key]||FM_REQUEST_TEXTS.en;
+  return t.req+"\n"+FM_REPO_URL+"\n"+t.note;
+}
+async function fmCopyRequest(){
+  const t=fmRequestText();
+  try{await navigator.clipboard.writeText(t);document.getElementById("reqbarDone").style.display="block";}
+  catch(e){prompt("コピーしてください / Copy this",t);}
+}
+document.getElementById("btn-copy-request").addEventListener("click",fmCopyRequest);
+</script>
 </body>
 </html>
